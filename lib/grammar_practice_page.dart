@@ -13,6 +13,7 @@ class GrammarPracticePage extends StatefulWidget {
 
 class _GrammarPracticePageState extends State<GrammarPracticePage> {
   bool opening = false;
+  int questionLimit = 10;
   Set<String>? selectedTopics;
 
   Future<void> chooseTopics() async {
@@ -32,8 +33,8 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
 
   Future<void> start(bool review) async {
     if (opening) return;
-    final questions = review ? widget.store.review(lessonIds: selectedTopics)
-        : widget.store.mixed(lessonIds: selectedTopics);
+    final questions = review ? widget.store.review(lessonIds: selectedTopics, limit: questionLimit)
+        : widget.store.mixed(lessonIds: selectedTopics, limit: questionLimit);
     if (questions.isEmpty) return;
     setState(() { opening = true; });
     try {
@@ -60,7 +61,7 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
           const SizedBox(height: 16),
           Text('$topics completed grammar lessons available'),
           const SizedBox(height: 12),
-          const Text('Practise up to 10 questions from completed grammar lessons. '
+          const Text('Practise questions from completed grammar lessons. '
               'Mixed sessions spread questions across topics. Lesson best scores and completion stay unchanged.'),
           const SizedBox(height: 20),
           Text(selectedTopics == null ? 'All completed topics' : '$selectedCount of $topics topics selected'),
@@ -71,6 +72,22 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
           ),
           const Text('Topic selection applies to mixed practice and saved-mistake review. '
               'It stays while this practice page is open; reopening starts with all completed topics.'),
+          const SizedBox(height: 12),
+          const Text('Questions per session'),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final count in [5, 10, 20])
+              ChoiceChip(
+                key: ValueKey('practice-length-$count'),
+                label: Text('$count questions'),
+                selected: questionLimit == count,
+                onSelected: opening ? null : (_) => setState(() { questionLimit = count; }),
+              ),
+          ]),
+          const SizedBox(height: 8),
+          Text('Next mixed session: ${selectedQuestions.length < questionLimit ? selectedQuestions.length : questionLimit} questions'),
+          Text('Next saved review: ${reviewCount < questionLimit ? reviewCount : questionLimit} questions'),
+          const Text('If fewer questions are available, the session uses those without repeats. '
+              'Reopening practice resets the length to 10.'),
           const SizedBox(height: 12),
           if (available.isNotEmpty && selectedQuestions.isEmpty)
             const Text('Select at least one topic to start practice.'),

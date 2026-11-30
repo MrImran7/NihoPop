@@ -34,6 +34,74 @@ Future<ProgressStore> seeded({bool completed = true}) async {
 }
 
 void main() {
+  testWidgets('chosen session length applies to mixed and saved review without changing history', (tester) async {
+    final progress = await seeded();
+    final store = GrammarPracticeStore(progress);
+    final saved = store.available.take(30).map((q) => q.exercise).toList();
+    await store.record(saved, saved);
+    List<GrammarQuestion>? started;
+    bool? reviewing;
+    await tester.pumpWidget(MaterialApp(home: GrammarPracticePage(
+      store: store, onStart: (questions, review) async { started = questions; reviewing = review; },
+    )));
+    for (final count in [5, 20, 10]) {
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(ValueKey('practice-length-$count')));
+      await tapVisible(tester, find.byKey(const ValueKey('start-grammar-mix')));
+      expect(started!.length, count);
+      expect(started!.map((q) => q.id).toSet().length, count);
+      expect(reviewing, false);
+      await tapVisible(tester, find.byKey(const ValueKey('review-grammar-mistakes')));
+      expect(started!.length, count);
+      expect(started!.map((q) => q.id).toSet().length, count);
+      expect(reviewing, true);
+      expect(store.mistakes.length, 30);
+    }
+    expect(progress.best(grammarStatements.id), 3);
+    expect(progress.preferences.getBool('saved-word.v1.vocabulary-people-v1:人'), true);
+  });
+
+  testWidgets('large-text session length respects topic pool and resets on reopening', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final progress = await seeded();
+    final store = GrammarPracticeStore(progress);
+    List<GrammarQuestion>? started;
+    Widget app() => MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.6)),
+        child: child!,
+      ),
+      home: GrammarPracticePage(store: store, onStart: (questions, _) async { started = questions; }),
+    );
+    await tester.pumpWidget(app());
+    await tapVisible(tester, find.byKey(const ValueKey('practice-length-20')));
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('choose-grammar-topics')));
+    await tapVisible(tester, find.byKey(const ValueKey('clear-topics')));
+    await tapVisible(tester, find.byKey(ValueKey('practice-topic-${grammarStatements.id}')));
+    await tapVisible(tester, find.byKey(const ValueKey('apply-grammar-topics')));
+    await tapVisible(tester, find.byKey(const ValueKey('start-grammar-mix')));
+    expect(started!.length, 8);
+    expect(started!.every((q) => q.lesson == grammarStatements), true);
+    expect(started!.map((q) => q.id).toSet().length, 8);
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('practice-length-20')), 180,
+        scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+    expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('practice-length-20'))).selected, true);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(app());
+    await tapVisible(tester, find.byKey(const ValueKey('start-grammar-mix')));
+    expect(started!.length, 10);
+    expect(started!.map((q) => q.lesson.id).toSet().length, 10);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('grammar notes preserve selection, feedback and sources through mistake review', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -278,6 +346,8 @@ void main() {
     await tester.pumpWidget(NihoPopApp(store: progress));
     await tester.tap(find.byTooltip('Grammar practice'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Complete a grammar lesson first, then return here to practise.'), 180,
+        scrollable: find.byType(Scrollable).first, maxScrolls: 80);
     expect(find.text('Complete a grammar lesson first, then return here to practise.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('start-grammar-mix'))).onPressed, isNull);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('review-grammar-mistakes')), 180,

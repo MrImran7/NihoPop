@@ -197,3 +197,10 @@ abandonment, save retry and immediate review. Hardware/OS checks above remain ma
 4. Continue to a different topic and confirm its notes change. Finish with a mistake, choose Review mistakes, and verify notes still belong to that missed question.
 5. Repeat from Review saved mistakes. Merely opening notes must not clear a saved mistake or change a lesson score.
 6. Confirm TalkBack announces Grammar notes and Back to question. Check long Japanese notes in portrait and landscape.
+
+### Practice session length
+1. With several completed grammar topics, choose 5, then 20 questions and verify mixed-session counts.
+2. Select a single 8-question topic with length 20: preview and session should show 8 without repeats.
+3. With saved mistakes, confirm review uses the selected limit or the smaller available count. Changing length alone must not clear mistakes.
+4. At large font size and in landscape, check that all three length controls are readable and selectable; verify TalkBack labels and selected state.
+5. Returning from a session or topic picker retains the length. Leaving and reopening practice resets it to 10.
