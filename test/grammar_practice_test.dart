@@ -226,6 +226,10 @@ void main() {
     await tapVisible(tester, find.byKey(const ValueKey('clear-topics')));
     await tapVisible(tester, find.byKey(ValueKey('practice-topic-${grammarStatements.id}')));
     await tapVisible(tester, find.byKey(const ValueKey('apply-grammar-topics')));
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('1 of 2 topics selected'), 180,
+        scrollable: find.byType(Scrollable).first, maxScrolls: 80);
     expect(find.text('1 of 2 topics selected'), findsOneWidget);
     await tapVisible(tester, find.byKey(const ValueKey('start-grammar-mix')));
     expect(started!.length, 8);
@@ -241,6 +245,10 @@ void main() {
     await tapVisible(tester, find.byKey(const ValueKey('select-all-topics')));
     await tester.pageBack();
     await tester.pumpAndSettle();
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('1 of 2 topics selected'), 180,
+        scrollable: find.byType(Scrollable).first, maxScrolls: 80);
     expect(find.text('1 of 2 topics selected'), findsOneWidget);
     await tapVisible(tester, find.byKey(const ValueKey('start-grammar-mix')));
     expect(started!.every((q) => q.lesson == grammarStatements), true);
@@ -349,6 +357,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Complete a grammar lesson first, then return here to practise.'), 180,
         scrollable: find.byType(Scrollable).first, maxScrolls: 80);
     expect(find.text('Complete a grammar lesson first, then return here to practise.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('start-grammar-mix')), 180,
+        scrollable: find.byType(Scrollable).first, maxScrolls: 80);
     expect(tester.widget<FilledButton>(find.byKey(const ValueKey('start-grammar-mix'))).onPressed, isNull);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('review-grammar-mistakes')), 180,
         scrollable: find.byType(Scrollable).first, maxScrolls: 80);
