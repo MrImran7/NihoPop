@@ -14,6 +14,8 @@ class ListeningPage extends StatefulWidget {
 class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserver {
   late final JapaneseSpeech speech = widget.speech ?? DeviceJapaneseSpeech();
   final scroll = ScrollController();
+  late List<VocabularyWord> deck = widget.words;
+  final difficult = <VocabularyWord>{};
   int index = 0;
   int generation = 0;
   bool playing = false;
@@ -52,7 +54,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
     final request = ++generation;
     setState(() { playing = true; error = null; });
     try {
-      await speech.speak(widget.words[index].reading, slow: slow);
+      await speech.speak(deck[index].reading, slow: slow);
       if (mounted && request == generation) setState(() { heard = true; });
     } catch (_) {
       if (mounted && request == generation) {
@@ -80,30 +82,48 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
     });
   }
 
+  void restart({bool difficultOnly = false}) {
+    stop();
+    scroll.jumpTo(0);
+    setState(() {
+      deck = difficultOnly
+          ? deck.where(difficult.contains).toList(growable: false)
+          : widget.words;
+      difficult.clear();
+      index = 0;
+      heard = false;
+      revealed = false;
+      error = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final finished = index >= widget.words.length;
+    final finished = index >= deck.length;
     return Scaffold(
       appBar: AppBar(title: const Text('Listening practice')),
       body: SafeArea(child: ListView(
         controller: scroll,
         padding: const EdgeInsets.all(24),
         children: [
-          if (widget.words.isEmpty)
+          if (deck.isEmpty)
             const Text('No words to practise. Change your word-bank filters.')
           else if (finished) ...[
             const Text('Listening practice complete!', style: TextStyle(fontSize: 28)),
-            Text('You reviewed ${widget.words.length} words.'),
+            Text('You reviewed ${deck.length} words.'),
             const Text('This is unscored self-study. Lesson scores and review dates are unchanged.'),
+            Text('${difficult.length} ${difficult.length == 1 ? 'word' : 'words'} marked for more practice.'),
+            if (difficult.isNotEmpty)
+              FilledButton(
+                onPressed: () => restart(difficultOnly: true),
+                child: const Text('Repeat marked words'),
+              ),
             FilledButton(
-              onPressed: () {
-                scroll.jumpTo(0);
-                setState(() { index = 0; heard = false; revealed = false; error = null; });
-              },
+              onPressed: restart,
               child: const Text('Practise again'),
             ),
           ] else ...[
-            Text('Word ${index + 1} of ${widget.words.length}'),
+            Text('Word ${index + 1} of ${deck.length}'),
             const SizedBox(height: 16),
             const Text('Listen and recall the English meaning before revealing the answer.'),
             const SizedBox(height: 16),
@@ -129,10 +149,26 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
               )),
             const SizedBox(height: 20),
             if (revealed) ...[
-              Text(widget.words[index].label,
+              Text(deck[index].label,
                   style: Theme.of(context).textTheme.headlineMedium),
-              Text(widget.words[index].meaning,
+              Text(deck[index].meaning,
                   style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 12),
+              FilterChip(
+                key: const ValueKey('mark-listening-word'),
+                label: const Text('Practise this word again'),
+                selected: difficult.contains(deck[index]),
+                onSelected: playing ? null : (selected) => setState(() {
+                  if (selected) {
+                    difficult.add(deck[index]);
+                  } else {
+                    difficult.remove(deck[index]);
+                  }
+                }),
+              ),
+              const Text('Mark words to repeat at the end of this session. '
+                  'This selection is not saved when you leave.'),
+
             ],
             FilledButton(
               onPressed: !heard || playing || revealed ? null
@@ -141,7 +177,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
             ),
             OutlinedButton(
               onPressed: !revealed || playing ? null : advance,
-              child: Text(index == widget.words.length - 1 ? 'Finish' : 'Next word'),
+              child: Text(index == deck.length - 1 ? 'Finish' : 'Next word'),
             ),
             const SizedBox(height: 24),
             const Text('Uses a synthetic Japanese voice installed on your device. '

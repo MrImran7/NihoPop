@@ -36,6 +36,60 @@ Future<void> tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
+  testWidgets('repeat only marked words and restore original filtered deck', (tester) async {
+    final speech = FakeSpeech();
+    final words = vocabularyWords.take(2).toList();
+    await tester.pumpWidget(MaterialApp(home: ListeningPage(words: words, speech: speech)));
+    expect(find.byKey(const ValueKey('mark-listening-word')), findsNothing);
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    await tapText(tester, 'Practise this word again');
+    await tapText(tester, 'Next word');
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    await tapText(tester, 'Finish');
+    expect(find.text('1 word marked for more practice.'), findsOneWidget);
+    await tapText(tester, 'Repeat marked words');
+    expect(find.text('Word 1 of 1'), findsOneWidget);
+    expect(find.text(words.first.label), findsNothing);
+    await tapText(tester, 'Play');
+    expect(speech.readings.last, words.first.reading);
+    await tapText(tester, 'Reveal answer');
+    expect(tester.widget<FilterChip>(find.byKey(
+        const ValueKey('mark-listening-word'))).selected, false);
+    await tapText(tester, 'Finish');
+    expect(find.text('Repeat marked words'), findsNothing);
+    await tapText(tester, 'Practise again');
+    expect(find.text('Word 1 of 2'), findsOneWidget);
+    expect(find.text(words.first.label), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('unmarking removes repeat option and reopening clears marks', (tester) async {
+    final speech = FakeSpeech();
+    Widget page() => MaterialApp(home: ListeningPage(
+      words: [vocabularyWords.first], speech: speech,
+    ));
+    await tester.pumpWidget(page());
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    await tapText(tester, 'Practise this word again');
+    await tapText(tester, 'Practise this word again');
+    await tapText(tester, 'Finish');
+    expect(find.text('Repeat marked words'), findsNothing);
+    await tapText(tester, 'Practise again');
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    await tapText(tester, 'Practise this word again');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page());
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    expect(tester.widget<FilterChip>(find.byKey(
+        const ValueKey('mark-listening-word'))).selected, false);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('listen before reveal, slow replay and completion', (tester) async {

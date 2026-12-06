@@ -39,3 +39,15 @@ https://pub.dev/packages/flutter_tts
 Playback requests, including voice discovery and setup, time out after 20 seconds.
 Stopping waits at most two seconds for the engine. A timed-out or cancelled setup
 cannot start speech when a late engine response arrives; Play can be retried.
+
+## Repeat difficult words
+
+After revealing an answer, select Practise this word again to mark it; select
+again to unmark. The results screen offers Repeat marked words when any remain.
+The next pass contains only those words in their original order, with answers
+hidden and marks cleared so you can reassess them. Practise again restores the
+original filtered deck. Leaving the page discards these session-only marks.
+This is separate from Word bank bookmarks and daily-review scheduling.
+
+Device check: mark one of two words, finish, repeat only that word, then use
+Practise again to restore both. Check unmarking and leaving/reopening too.
