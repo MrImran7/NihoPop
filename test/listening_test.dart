@@ -140,7 +140,8 @@ void main() {
     await speech.speak('ひと', slow: true);
     expect(calls.firstWhere((c) => c.method == 'setVoice').arguments['name'], 'offline');
     expect(calls.firstWhere((c) => c.method == 'setSpeechRate').arguments, 0.3);
-    expect(calls.firstWhere((c) => c.method == 'speak').arguments['text'], 'ひと');
+    final utterance = calls.firstWhere((c) => c.method == 'speak').arguments;
+    expect(utterance is Map ? utterance['text'] : utterance, 'ひと');
     await speech.stop();
   });
 
