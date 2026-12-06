@@ -38,7 +38,7 @@ early leaves the previous practice history unchanged. Regular lesson mistakes
 are not automatically added to the practice list.
 
 This milestone teaches recognition and reading through multiple-choice exercises.
-Audio, handwriting/stroke-order assessment and spaced review are not implemented.
+Audio and handwriting/stroke-order assessment are not implemented. Daily review uses fixed spaced intervals.
 Historical ゐ/ゑ and specialist loanword extensions are outside the modern core.
 Grammar basics introduces は／です statements, じゃないです negatives, possession
 with の, これ／それ／あれ and polite questions with か, then introduces six polite verb pairs,
@@ -50,6 +50,14 @@ See [grammar scope](docs/GRAMMAR.md).
 See [hiragana curriculum](docs/CURRICULUM.md) and
 [katakana curriculum](docs/KATAKANA.md), plus
 [vocabulary scope](docs/VOCABULARY.md), for conventions and references.
+
+## Daily review
+
+Use the calendar icon on Home for up to 10 due questions from completed kana
+and vocabulary lessons. Correct answers return after 1, 3, 7, 14 and then 30 days;
+missed answers return tomorrow. Finish a session to save dates locally.
+Leaving early keeps the previous schedule. See [daily review](docs/DAILY_REVIEW.md)
+for scheduling rules and device checks.
 
 ## Run
 Install Flutter **3.24.5**, JDK 17, Python 3 and the Android SDK.
@@ -126,7 +134,7 @@ Do not merge automatically. Keep Android as the only supported platform.
 Progress stays on the device. Uninstalling or clearing data deletes it.
 Leaving a lesson early discards that attempt. Completion records finishing all
 questions, not mastery; best score is reported separately. Mistakes are explained
-immediately. Listening, handwriting, typing, spaced review and cloud sync
+immediately. Listening, handwriting, typing and cloud sync
 are not implemented yet. No Duolingo code, assets or curriculum are included.
 
 During grammar practice, the **Grammar notes** book icon opens the current question’s

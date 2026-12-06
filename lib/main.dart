@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'lesson.dart';
+import 'daily_review.dart';
+import 'daily_review_page.dart';
 import 'progress.dart';
 import 'word_bank.dart';
 import 'saved_words.dart';
@@ -52,6 +54,32 @@ class _HomePageState extends State<HomePage> {
   String section = 'All lessons';
   late final savedWords = SavedWordsStore(widget.store.preferences);
 
+  Future<void> openDailyReview() async {
+    final review = DailyReviewStore(widget.store);
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DailyReviewPage(
+        store: review,
+        onStart: (questions) async {
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => LessonPage(
+              store: widget.store,
+              lesson: Lesson(
+                'daily-review-session', 'Daily review',
+                'Review questions from completed kana and vocabulary lessons. '
+                'Finish to save the next review dates. Missed answers return tomorrow.',
+                questions.map((q) => q.exercise).toList(),
+              ),
+              returnLabel: 'Back to daily review',
+              practiceSavedMessage: 'Review dates saved. Lesson scores unchanged.',
+              allowMistakeReview: false,
+              onPracticeCompleted: (_, missed) => review.record(questions, missed),
+            ),
+          ));
+        },
+      ),
+    ));
+  }
+
   Future<void> openGrammarPractice() async {
     final practice = GrammarPracticeStore(widget.store);
     await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -99,6 +127,11 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('NihoPop'),
         actions: [
+          IconButton(
+            tooltip: 'Daily review',
+            icon: const Icon(Icons.today_outlined),
+            onPressed: openDailyReview,
+          ),
           IconButton(
             tooltip: 'Grammar practice',
             icon: const Icon(Icons.shuffle),
@@ -175,10 +208,14 @@ class LessonPage extends StatefulWidget {
   final Lesson lesson;
   final String returnLabel;
   final Map<Exercise, Lesson> practiceSources;
+  final String practiceSavedMessage;
+  final bool allowMistakeReview;
   final Future<void> Function(List<Exercise>, List<Exercise>)? onPracticeCompleted;
   const LessonPage({super.key, required this.store, required this.lesson,
     this.returnLabel = 'Back to lessons', this.onPracticeCompleted,
-    this.practiceSources = const {}});
+    this.practiceSources = const {},
+    this.practiceSavedMessage = 'Practice mistakes saved. Lesson scores unchanged.',
+    this.allowMistakeReview = true});
   @override
   State<LessonPage> createState() => _LessonPageState();
 }
@@ -288,8 +325,8 @@ class _LessonPageState extends State<LessonPage> {
             if (reviewing && !practicing)
               Text('Lesson score: $lessonScore/${widget.lesson.exercises.length}. Review does not change your saved best.')
             else
-              Text(saved ? practicing ? 'Practice mistakes saved. Lesson scores unchanged.' : 'Progress saved on this device.' : saving ? 'Saving progress…' : saveError ?? ''),
-            if (saved && session.mistakes.isNotEmpty) ...[
+              Text(saved ? practicing ? widget.practiceSavedMessage : 'Progress saved on this device.' : saving ? 'Saving progress…' : saveError ?? ''),
+            if (widget.allowMistakeReview && saved && session.mistakes.isNotEmpty) ...[
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: reviewMistakes,
