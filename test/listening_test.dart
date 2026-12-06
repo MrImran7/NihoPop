@@ -145,6 +145,24 @@ void main() {
     await speech.stop();
   });
 
+  test('failed offline voice selection never falls back to another voice', () async {
+    const channel = MethodChannel('flutter_tts');
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'getVoices') return [
+        {'name': 'offline', 'locale': 'ja-JP', 'network_required': false},
+      ];
+      if (call.method == 'setVoice') return 0;
+      return 1;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    await expectLater(DeviceJapaneseSpeech().speak('ひと'), throwsStateError);
+    expect(calls, isNot(contains('speak')));
+  });
+
   test('device speech refuses network-only voices', () async {
     const channel = MethodChannel('flutter_tts');
     final calls = <String>[];

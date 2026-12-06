@@ -32,11 +32,12 @@ class DeviceJapaneseSpeech implements JapaneseSpeech {
     if (selected == null) throw StateError('No offline Japanese voice');
     await _tts.setLanguage('ja-JP');
     if (cancelled()) return;
-    await _tts.setVoice({
+    final voiceResult = await _tts.setVoice({
       'name': selected['name'].toString(),
       'locale': selected['locale'].toString(),
     });
     if (cancelled()) return;
+    if (voiceResult != 1) throw StateError('Could not select offline voice');
     await _tts.setSpeechRate(slow ? 0.3 : 0.5);
     if (cancelled()) return;
     await _tts.awaitSpeakCompletion(true);
