@@ -141,6 +141,8 @@ void main() {
     expect(find.text('12 of 12 correct'), findsOneWidget);
     await tapVisible(tester, find.text('Back to word bank'));
     expect(find.text('Word bank'), findsOneWidget);
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
     expect(tester.widget<TextField>(
         find.byKey(const ValueKey('word-search'))).controller!.text, 'train');
     expect(find.text('1 word'), findsOneWidget);
