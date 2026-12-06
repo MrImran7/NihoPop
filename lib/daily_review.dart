@@ -2,6 +2,21 @@ import 'dart:convert';
 import 'lesson.dart';
 import 'progress.dart';
 
+enum DailyReviewGroup {
+  all('All'), hiragana('Hiragana'), katakana('Katakana'), vocabulary('Vocabulary');
+  final String label;
+  const DailyReviewGroup(this.label);
+
+  bool includes(Lesson lesson) {
+    switch (this) {
+      case DailyReviewGroup.all: return true;
+      case DailyReviewGroup.hiragana: return lesson.id.startsWith('hiragana-');
+      case DailyReviewGroup.katakana: return lesson.id.startsWith('katakana-');
+      case DailyReviewGroup.vocabulary: return lesson.section == 'Vocabulary basics';
+    }
+  }
+}
+
 class DailyQuestion {
   final Lesson lesson;
   final int index;
@@ -85,10 +100,16 @@ class DailyReviewStore {
     return [...scheduled, ...fresh];
   }
 
-  List<DailyQuestion> session() => due.take(10).toList();
+  List<DailyQuestion> dueFor(DailyReviewGroup group) =>
+      due.where((q) => group.includes(q.lesson)).toList();
 
-  DateTime? get nextDue {
-    final dates = available.map((q) => _schedule[q.id]?.due)
+  List<DailyQuestion> session({DailyReviewGroup group = DailyReviewGroup.all}) =>
+      dueFor(group).take(10).toList();
+
+  DateTime? get nextDue => nextDueFor(DailyReviewGroup.all);
+
+  DateTime? nextDueFor(DailyReviewGroup group) {
+    final dates = available.where((q) => group.includes(q.lesson)).map((q) => _schedule[q.id]?.due)
         .whereType<DateTime>().where((d) => d.isAfter(reviewDay(clock()))).toList()
       ..sort();
     return dates.isEmpty ? null : dates.first;

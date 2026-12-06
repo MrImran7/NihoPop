@@ -13,6 +13,7 @@ class DailyReviewPage extends StatefulWidget {
 class _DailyReviewPageState extends State<DailyReviewPage>
     with WidgetsBindingObserver {
   bool opening = false;
+  DailyReviewGroup group = DailyReviewGroup.all;
   @override
   void initState() {
     super.initState();
@@ -30,7 +31,7 @@ class _DailyReviewPageState extends State<DailyReviewPage>
 
   Future<void> start() async {
     if (opening) return;
-    final questions = widget.store.session();
+    final questions = widget.store.session(group: group);
     if (questions.isEmpty) {
       setState(() {});
       return;
@@ -45,14 +46,28 @@ class _DailyReviewPageState extends State<DailyReviewPage>
 
   @override
   Widget build(BuildContext context) {
-    final count = widget.store.due.length;
-    final next = widget.store.nextDue;
-    final hasLessons = widget.store.available.isNotEmpty;
+    final count = widget.store.dueFor(group).length;
+    final next = widget.store.nextDueFor(group);
+    final hasLessons = widget.store.available.any((q) => group.includes(q.lesson));
     return Scaffold(
       appBar: AppBar(title: const Text('Daily review')),
       body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final option in DailyReviewGroup.values)
+                ChoiceChip(
+                  key: ValueKey('daily-group-${option.name}'),
+                  label: Text(option.label),
+                  selected: group == option,
+                  onSelected: opening ? null : (_) => setState(() { group = option; }),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
           Text('$count questions due',
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 16),
@@ -60,9 +75,11 @@ class _DailyReviewPageState extends State<DailyReviewPage>
               'Each session has up to 10 questions. New questions are due immediately.'),
           const SizedBox(height: 16),
           if (!hasLessons)
-            const Text('Complete a hiragana, katakana or vocabulary lesson to unlock daily review.')
+            Text(group == DailyReviewGroup.all
+                ? 'Complete a hiragana, katakana or vocabulary lesson to unlock daily review.'
+                : 'Complete a ${group.label.toLowerCase()} lesson to unlock this review group.')
           else if (count == 0) ...[
-            const Text('You are caught up!'),
+            Text(group == DailyReviewGroup.all ? 'You are caught up!' : 'You are caught up in ${group.label}!'),
             if (next != null)
               Text('Next review: ${next.year}-${next.month.toString().padLeft(2, '0')}-${next.day.toString().padLeft(2, '0')}.'),
           ],
@@ -72,6 +89,9 @@ class _DailyReviewPageState extends State<DailyReviewPage>
             onPressed: count == 0 || opening ? null : start,
             child: Text('Review ${count < 10 ? count : 10} questions'),
           ),
+          const SizedBox(height: 16),
+          const Text('Your group stays selected while this page is open. '
+              'Reopening shows All. Other groups keep their review dates.'),
           const SizedBox(height: 24),
           const Text('Correct answers return after 1, 3, 7, 14 and then 30 days. '
               'A missed answer starts again tomorrow. Dates follow your device calendar.'),

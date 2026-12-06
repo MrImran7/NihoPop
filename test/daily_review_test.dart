@@ -36,6 +36,69 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  test('group review isolates schedules and scopes next dates', () async {
+    final progress = await seed();
+    await progress.record(katakanaLessons.first.id, 2);
+    await progress.record(vocabularyPeople.id, 2);
+    var now = DateTime(2026, 12, 6);
+    final store = DailyReviewStore(progress, clock: () => now);
+    final kanaBefore = store.dueFor(DailyReviewGroup.katakana).map((q) => q.id).toList();
+    final words = store.session(group: DailyReviewGroup.vocabulary);
+    expect(words, isNotEmpty);
+    expect(words.every((q) => q.lesson == vocabularyPeople), true);
+    await store.record(words, []);
+    expect(store.dueFor(DailyReviewGroup.katakana).map((q) => q.id).toList(), kanaBefore);
+    expect(store.nextDueFor(DailyReviewGroup.katakana), isNull);
+    expect(store.nextDueFor(DailyReviewGroup.vocabulary), DateTime.utc(2026, 12, 7));
+    expect(store.dueFor(DailyReviewGroup.hiragana).length, 10);
+    now = DateTime(2026, 12, 7);
+    await store.record(words, []);
+    expect(store.nextDueFor(DailyReviewGroup.vocabulary), DateTime.utc(2026, 12, 10));
+    final reloaded = DailyReviewStore(progress, clock: () => now);
+    expect(reloaded.nextDueFor(DailyReviewGroup.vocabulary), DateTime.utc(2026, 12, 10));
+    expect(reloaded.dueFor(DailyReviewGroup.katakana).length, kanaBefore.length);
+  });
+
+  test('groups partition every eligible curriculum question', () async {
+    final progress = await seed(complete: false);
+    for (final lesson in lessons) { await progress.record(lesson.id, 1); }
+    final store = DailyReviewStore(progress);
+    final grouped = [
+      ...store.dueFor(DailyReviewGroup.hiragana),
+      ...store.dueFor(DailyReviewGroup.katakana),
+      ...store.dueFor(DailyReviewGroup.vocabulary),
+    ];
+    expect(grouped.map((q) => q.id).toSet(), store.due.map((q) => q.id).toSet());
+    expect(grouped.length, store.due.length);
+  });
+
+  testWidgets('group choice scopes counts, stays after practice and resets on reopen', (tester) async {
+    final progress = await seed();
+    await progress.record(vocabularyPeople.id, 2);
+    final store = DailyReviewStore(progress);
+    List<DailyQuestion>? started;
+    Widget page() => MaterialApp(home: DailyReviewPage(
+      store: store, onStart: (questions) async { started = questions; },
+    ));
+    await tester.pumpWidget(page());
+    await tap(tester, find.byKey(const ValueKey('daily-group-vocabulary')));
+    expect(find.text('12 questions due'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('start-daily-review')));
+    expect(started!.every((q) => q.lesson == vocabularyPeople), true);
+    expect(tester.widget<ChoiceChip>(find.byKey(
+        const ValueKey('daily-group-vocabulary'))).selected, true);
+    await tap(tester, find.byKey(const ValueKey('daily-group-katakana')));
+    expect(find.textContaining('Complete a katakana'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(
+        const ValueKey('start-daily-review'))).onPressed, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(page());
+    expect(tester.widget<ChoiceChip>(find.byKey(
+        const ValueKey('daily-group-all'))).selected, true);
+    expect(find.text('22 questions due'), findsOneWidget);
+  });
+
+
   test('only completed kana and vocabulary enter a unique bounded queue', () async {
     final progress = await seed(complete: false);
     final store = DailyReviewStore(progress);
