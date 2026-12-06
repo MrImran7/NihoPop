@@ -133,7 +133,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       calls.add(call.method);
-      if (call.method == 'getVoices') return stalled ? discovery.future : voices;
+      if (call.method == 'getVoices') return stalled ? await discovery.future : voices;
       return 1;
     });
     addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
