@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nihopop/japanese_speech.dart';
+import 'package:nihopop/listening_page.dart';
+import 'package:nihopop/vocabulary_words.dart';
+
+class FakeSpeech implements JapaneseSpeech {
+  final List<String> readings = [];
+  bool slow = false;
+  bool fail = false;
+  int stops = 0;
+  Completer<void>? pending;
+  @override
+  Future<void> speak(String reading, {bool slow = false}) async {
+    readings.add(reading);
+    this.slow = slow;
+    if (fail) throw StateError('No voice');
+    if (pending != null) await pending!.future;
+  }
+  @override
+  Future<void> stop() async { stops++; }
+}
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text);
+  if (finder.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(finder, 160, maxScrolls: 50);
+  } else {
+    await tester.ensureVisible(finder);
+  }
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('listen before reveal, slow replay and completion', (tester) async {
+    final speech = FakeSpeech();
+    final word = vocabularyWords.first;
+    await tester.pumpWidget(MaterialApp(home: ListeningPage(words: [word], speech: speech)));
+    expect(speech.readings, isEmpty);
+    expect(find.text(word.label), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Reveal answer')).onPressed, isNull);
+    await tapText(tester, 'Play slowly');
+    expect(speech.readings, [word.reading]);
+    expect(speech.slow, true);
+    await tapText(tester, 'Reveal answer');
+    expect(find.text(word.label), findsOneWidget);
+    expect(find.text(word.meaning), findsOneWidget);
+    await tapText(tester, 'Finish');
+    expect(find.text('Listening practice complete!'), findsOneWidget);
+    await tapText(tester, 'Practise again');
+    expect(find.text(word.label), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    expect(speech.stops, greaterThan(0));
+  });
+
+  testWidgets('missing audio explains setup and retry succeeds', (tester) async {
+    final speech = FakeSpeech()..fail = true;
+    await tester.pumpWidget(MaterialApp(home: ListeningPage(
+      words: [vocabularyWords.first], speech: speech,
+    )));
+    await tapText(tester, 'Play');
+    expect(find.textContaining('Japanese audio is unavailable'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Reveal answer'), 160);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Reveal answer')).onPressed, isNull);
+    speech.fail = false;
+    await tapText(tester, 'Play');
+    expect(find.textContaining('Japanese audio is unavailable'), findsNothing);
+    await tapText(tester, 'Reveal answer');
+    expect(find.text(vocabularyWords.first.label), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('stop and background prevent late playback from unlocking answer', (tester) async {
+    final speech = FakeSpeech()..pending = Completer<void>();
+    await tester.pumpWidget(MaterialApp(home: ListeningPage(
+      words: [vocabularyWords.first], speech: speech,
+    )));
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Stop');
+    speech.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Reveal answer')).onPressed, isNull);
+    speech.pending = Completer<void>();
+    await tapText(tester, 'Play');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    speech.pending!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Reveal answer')).onPressed, isNull);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpWidget(const SizedBox());
+    expect(speech.stops, greaterThanOrEqualTo(3));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('large text and empty listening list remain usable', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final speech = FakeSpeech();
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.6)),
+        child: child!,
+      ),
+      home: ListeningPage(words: [vocabularyWords.first], speech: speech),
+    ));
+    await tapText(tester, 'Play');
+    await tapText(tester, 'Reveal answer');
+    await tapText(tester, 'Finish');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(MaterialApp(home: ListeningPage(words: [], speech: speech)));
+    expect(find.textContaining('No words to practise'), findsOneWidget);
+    expect(find.text('Play'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('device speech selects offline Japanese voice and speaks reading', () async {
+    const channel = MethodChannel('flutter_tts');
+    final calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      if (call.method == 'getVoices') return [
+        {'name': 'online', 'locale': 'ja-JP', 'network_required': true},
+        {'name': 'offline', 'locale': 'ja-JP', 'network_required': false},
+      ];
+      return 1;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    final speech = DeviceJapaneseSpeech();
+    await speech.speak('ひと', slow: true);
+    expect(calls.firstWhere((c) => c.method == 'setVoice').arguments['name'], 'offline');
+    expect(calls.firstWhere((c) => c.method == 'setSpeechRate').arguments, 0.3);
+    expect(calls.firstWhere((c) => c.method == 'speak').arguments['text'], 'ひと');
+    await speech.stop();
+  });
+
+  test('device speech refuses network-only voices', () async {
+    const channel = MethodChannel('flutter_tts');
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'getVoices') return [
+        {'name': 'online', 'locale': 'ja-JP', 'network_required': true},
+      ];
+      return 1;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    await expectLater(DeviceJapaneseSpeech().speak('ひと'), throwsStateError);
+    expect(calls, isNot(contains('speak')));
+  });
+}

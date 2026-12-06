@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'lesson.dart';
 import 'flashcards.dart';
+import 'listening_page.dart';
 import 'vocabulary_words.dart';
 import 'saved_words.dart';
 
@@ -115,6 +116,17 @@ class _WordBankPageState extends State<WordBankPage> {
             },
             icon: const Icon(Icons.style_outlined),
             label: const Text('Practise flashcards'),
+          ),
+          OutlinedButton.icon(
+            key: const ValueKey('start-listening'),
+            onPressed: words.isEmpty ? null : () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => ListeningPage(words: words),
+              ));
+            },
+            icon: const Icon(Icons.headphones),
+            label: const Text('Practise listening'),
           ),
           if (filtered)
             Align(
