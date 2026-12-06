@@ -33,5 +33,5 @@ preserves the Kotlin workaround. Hot reload alone does not install a native plug
 - Check wired/Bluetooth output, media volume, large text and small screen.
 - Verify lesson scores, daily review and bookmarks remain unchanged.
 
-Dependency: flutter_tts 4.2.5. Integration reference:
+Dependency: flutter_tts 4.1.0, pinned for the project's existing Android toolchain. Integration reference:
 https://pub.dev/packages/flutter_tts
