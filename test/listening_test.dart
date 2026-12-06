@@ -122,6 +122,66 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('voice discovery timeout cancels late work and allows retry', (tester) async {
+    const channel = MethodChannel('flutter_tts');
+    final discovery = Completer<dynamic>();
+    final calls = <String>[];
+    var stalled = true;
+    final voices = [
+      {'name': 'offline', 'locale': 'ja-JP', 'network_required': false},
+    ];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'getVoices') return stalled ? discovery.future : voices;
+      return 1;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    final speech = DeviceJapaneseSpeech();
+    Object? failure;
+    final first = speech.speak('ひと').catchError((Object e) { failure = e; });
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pump();
+    await first;
+    expect(failure, isA<TimeoutException>());
+    discovery.complete(voices);
+    await tester.pump();
+    expect(calls, isNot(contains('speak')));
+    stalled = false;
+    await speech.speak('みず');
+    expect(calls.where((c) => c == 'speak').length, 1);
+    await speech.stop();
+  });
+
+  testWidgets('unresponsive stop is bounded and late setup cannot speak', (tester) async {
+    const channel = MethodChannel('flutter_tts');
+    final stopped = Completer<dynamic>();
+    final calls = <String>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      if (call.method == 'stop') return stopped.future;
+      return 1;
+    });
+    addTearDown(() => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null));
+    final speech = DeviceJapaneseSpeech();
+    final request = speech.speak('ひと');
+    await tester.pump();
+    var stopFinished = false;
+    final stop = speech.stop().then((_) { stopFinished = true; });
+    await tester.pump(const Duration(seconds: 3));
+    await stop;
+    expect(stopFinished, true);
+    stopped.complete(1);
+    await tester.pump();
+    await request;
+    expect(calls, isNot(contains('getVoices')));
+    expect(calls, isNot(contains('speak')));
+  });
+
   test('device speech selects offline Japanese voice and speaks reading', () async {
     const channel = MethodChannel('flutter_tts');
     final calls = <MethodCall>[];

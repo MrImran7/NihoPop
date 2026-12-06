@@ -35,3 +35,7 @@ preserves the Kotlin workaround. Hot reload alone does not install a native plug
 
 Dependency: flutter_tts 4.1.0, pinned for the project's existing Android toolchain. Integration reference:
 https://pub.dev/packages/flutter_tts
+
+Playback requests, including voice discovery and setup, time out after 20 seconds.
+Stopping waits at most two seconds for the engine. A timed-out or cancelled setup
+cannot start speech when a late engine response arrives; Play can be retried.

@@ -12,6 +12,17 @@ class DeviceJapaneseSpeech implements JapaneseSpeech {
   @override
   Future<void> speak(String reading, {bool slow = false}) async {
     final generation = ++_generation;
+    try {
+      await _speak(reading, slow, generation).timeout(const Duration(seconds: 20));
+    } catch (_) {
+      if (generation == _generation) {
+        await stop();
+        rethrow;
+      }
+    }
+  }
+
+  Future<void> _speak(String reading, bool slow, int generation) async {
     bool cancelled() => generation != _generation;
     await _tts.stop();
     if (cancelled()) return;
@@ -42,8 +53,7 @@ class DeviceJapaneseSpeech implements JapaneseSpeech {
     if (cancelled()) return;
     await _tts.awaitSpeakCompletion(true);
     if (cancelled()) return;
-    final result = await _tts.speak(reading, focus: true)
-        .timeout(const Duration(seconds: 20));
+    final result = await _tts.speak(reading, focus: true);
     if (!cancelled() && result != 1) throw StateError('Playback failed');
   }
 
@@ -51,7 +61,7 @@ class DeviceJapaneseSpeech implements JapaneseSpeech {
   Future<void> stop() async {
     _generation++;
     try {
-      await _tts.stop();
+      await _tts.stop().timeout(const Duration(seconds: 2));
     } catch (_) {
       // Stopping an absent or failed engine must not block navigation.
     }
