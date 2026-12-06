@@ -5,7 +5,10 @@ katakana and vocabulary lessons. Greetings and grammar are excluded. A question
 is one review item: forward and reverse questions have separate schedules.
 
 - Open Daily review using the calendar icon on Home.
-- Choose All, Hiragana, Katakana or Vocabulary. Counts, sessions and the next date\n  apply to that group. Other groups keep their dates. The choice lasts while the\n  page is open; reopening defaults to All.\n- Sessions contain up to 10 unique due questions. There is no daily session limit.
+- Choose All, Hiragana, Katakana or Vocabulary. Counts, sessions and the next date
+  apply to that group. Other groups keep their dates. The choice lasts while the
+  page is open; reopening defaults to All.
+- Sessions contain up to 10 unique due questions. There is no daily session limit.
 - Unscheduled questions are immediately due and interleaved across lessons.
 - Previously scheduled questions come first, oldest due date first.
 - Consecutive correct answers schedule 1, 3, 7, 14, then 30 days ahead.
@@ -36,4 +39,11 @@ exercises under an existing versioned lesson ID.
    Restore the device date afterwards. Also check month/year boundaries.
 7. Verify large font, small screen and Android Back navigation.
 8. Confirm grammar practice, word bookmarks and ordinary lesson review still work.
-\n9. Switch between all four review groups. Finish a session in one group and confirm\n   other groups keep their due questions. Reopen to check that All is selected.\n
+
+9. Switch between all four review groups. Finish a session in one group and confirm
+   other groups keep their due questions. Reopen to check that All is selected.
+
+10. Leave the review page open across midnight. Within one minute, newly due
+    questions should appear without losing the selected group. Background and
+    resume the app to refresh immediately, or use Refresh review dates. These
+    refreshes do not write schedules. Date checking pauses in the background.

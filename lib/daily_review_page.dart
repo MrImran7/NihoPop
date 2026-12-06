@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'daily_review.dart';
 
@@ -13,20 +14,42 @@ class DailyReviewPage extends StatefulWidget {
 class _DailyReviewPageState extends State<DailyReviewPage>
     with WidgetsBindingObserver {
   bool opening = false;
+  Timer? dateTimer;
+  late DateTime displayedDay;
+
+  void refreshDate({bool force = false}) {
+    final today = reviewDay(widget.store.clock());
+    if (mounted && (force || today != displayedDay)) {
+      setState(() { displayedDay = today; });
+    }
+  }
+
+  void watchDate() {
+    dateTimer?.cancel();
+    dateTimer = Timer.periodic(const Duration(minutes: 1), (_) => refreshDate());
+  }
   DailyReviewGroup group = DailyReviewGroup.all;
   @override
   void initState() {
     super.initState();
+    displayedDay = reviewDay(widget.store.clock());
     WidgetsBinding.instance.addObserver(this);
+    watchDate();
   }
   @override
   void dispose() {
+    dateTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+    if (state == AppLifecycleState.resumed) {
+      refreshDate(force: true);
+      watchDate();
+    } else {
+      dateTimer?.cancel();
+    }
   }
 
   Future<void> start() async {
@@ -50,7 +73,16 @@ class _DailyReviewPageState extends State<DailyReviewPage>
     final next = widget.store.nextDueFor(group);
     final hasLessons = widget.store.available.any((q) => group.includes(q.lesson));
     return Scaffold(
-      appBar: AppBar(title: const Text('Daily review')),
+      appBar: AppBar(
+        title: const Text('Daily review'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh review dates',
+            onPressed: opening ? null : () => refreshDate(force: true),
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(24),
         children: [

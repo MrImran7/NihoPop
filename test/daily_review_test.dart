@@ -36,6 +36,60 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('open review refreshes at a new calendar day without losing group', (tester) async {
+    final progress = await seed();
+    var now = DateTime(2026, 12, 31, 23, 59);
+    final store = DailyReviewStore(progress, clock: () => now);
+    await store.record(store.session(), []);
+    await tester.pumpWidget(MaterialApp(home: DailyReviewPage(
+      store: store, onStart: (_) async {},
+    )));
+    await tap(tester, find.byKey(const ValueKey('daily-group-hiragana')));
+    expect(find.text('0 questions due'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(
+        const ValueKey('start-daily-review'))).onPressed, isNull);
+    final saved = progress.preferences.getString(DailyReviewStore.storageKey);
+    now = DateTime(2027, 1, 1);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump();
+    expect(find.text('10 questions due'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(
+        const ValueKey('start-daily-review'))).onPressed, isNotNull);
+    expect(tester.widget<ChoiceChip>(find.byKey(
+        const ValueKey('daily-group-hiragana'))).selected, true);
+    expect(progress.preferences.getString(DailyReviewStore.storageKey), saved);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 2));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('resume and manual refresh handle forward and backward date changes', (tester) async {
+    final progress = await seed();
+    var now = DateTime(2026, 12, 6);
+    final store = DailyReviewStore(progress, clock: () => now);
+    await store.record(store.session(), []);
+    await tester.pumpWidget(MaterialApp(home: DailyReviewPage(
+      store: store, onStart: (_) async {},
+    )));
+    final saved = progress.preferences.getString(DailyReviewStore.storageKey);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    now = DateTime(2026, 12, 7);
+    await tester.pump(const Duration(minutes: 2));
+    expect(find.text('0 questions due'), findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('10 questions due'), findsOneWidget);
+    now = DateTime(2026, 12, 6);
+    await tester.tap(find.byTooltip('Refresh review dates'));
+    await tester.pumpAndSettle();
+    expect(find.text('0 questions due'), findsOneWidget);
+    expect(progress.preferences.getString(DailyReviewStore.storageKey), saved);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const SizedBox());
+  });
+
+
   test('group review isolates schedules and scopes next dates', () async {
     final progress = await seed();
     await progress.record(katakanaLessons.first.id, 2);
@@ -96,6 +150,7 @@ void main() {
     expect(tester.widget<ChoiceChip>(find.byKey(
         const ValueKey('daily-group-all'))).selected, true);
     expect(find.text('22 questions due'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
 
@@ -164,6 +219,7 @@ void main() {
     expect(find.textContaining('Complete a hiragana'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.byKey(
         const ValueKey('start-daily-review'))).onPressed, isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('finished review saves dates and reopening shows caught up', (tester) async {
@@ -192,6 +248,7 @@ void main() {
     expect(find.text('0 questions due'), findsOneWidget);
     expect(progress.best(hiraganaVowels.id), 4);
     expect(progress.completed('daily-review-session'), false);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('abandoning review leaves schedule untouched', (tester) async {
@@ -207,6 +264,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('10 questions due'), findsOneWidget);
     expect(progress.preferences.getString(DailyReviewStore.storageKey), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('review controls support large text and short pools', (tester) async {
@@ -228,5 +286,6 @@ void main() {
     await tap(tester, find.byKey(const ValueKey('start-daily-review')));
     expect(started!.length, smallTsu.exercises.length);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 }
