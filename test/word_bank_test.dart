@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:nihopop/listening_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nihopop/lesson.dart';
@@ -31,6 +33,59 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     savedWords = SavedWordsStore(await SharedPreferences.getInstance());
   });
+  testWidgets('filtered listening returns to the same saved words without writing progress', (tester) async {
+    final tea = vocabularyWords.firstWhere((word) => word.japanese == 'お茶');
+    await savedWords.setSaved(tea, true);
+    final prefs = savedWords.preferences;
+    await prefs.setInt('best.hiragana-vowels-v1', 8);
+    await prefs.setStringList('grammar-practice.mistakes.v1', ['grammar:0']);
+    await prefs.setString('daily-review.schedule.v1', '{}');
+    final before = {for (final key in prefs.getKeys()) key: prefs.get(key)};
+    const channel = MethodChannel('flutter_tts');
+    final calls = <MethodCall>[];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      if (call.method == 'getVoices') return [
+        {'name': 'offline', 'locale': 'ja-JP', 'network_required': false},
+      ];
+      return 1;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(MaterialApp(home: WordBankPage(
+      savedWords: savedWords, onOpenLesson: (_) {},
+    )));
+    await tester.enterText(find.byKey(const ValueKey('word-search')), 'tea');
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('saved-only')));
+    final start = find.byKey(const ValueKey('start-listening'));
+    await tapVisible(tester, start);
+    expect(tester.widget<ListeningPage>(find.byType(ListeningPage)).words, [tea]);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(calls, isEmpty);
+    await tapVisible(tester, start);
+    await tapVisible(tester, find.text('Play'));
+    final args = calls.singleWhere((call) => call.method == 'speak').arguments;
+    expect(args is Map ? args['text'] : args, tea.reading);
+    await tapVisible(tester, find.text('Reveal answer'));
+    await tapVisible(tester, find.text('Practise this word again'));
+    await tapVisible(tester, find.text('Finish'));
+    await tapVisible(tester, find.text('Repeat marked words'));
+    expect(find.text('Word 1 of 1'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.byKey(
+        const ValueKey('word-search'))).controller!.text, 'tea');
+    expect(tester.widget<FilterChip>(find.byKey(
+        const ValueKey('saved-only'))).selected, true);
+    expect({for (final key in prefs.getKeys()) key: prefs.get(key)}, before);
+  });
+
   test('word bank covers exactly the taught vocabulary and links both directions', () {
     expect(vocabularyWords.length, 48);
     expect(vocabularyWords.map((w) => w.japanese).toSet().length, 48);

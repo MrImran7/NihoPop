@@ -12,7 +12,8 @@ class ListeningPage extends StatefulWidget {
 }
 
 class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserver {
-  late final JapaneseSpeech speech = widget.speech ?? DeviceJapaneseSpeech();
+  JapaneseSpeech? _speech;
+  JapaneseSpeech get speech => _speech ??= widget.speech ?? DeviceJapaneseSpeech();
   final scroll = ScrollController();
   late List<VocabularyWord> deck = widget.words;
   final difficult = <VocabularyWord>{};
@@ -31,7 +32,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
 
   void stop() {
     generation++;
-    speech.stop();
+    _speech?.stop();
     if (mounted) setState(() { playing = false; });
   }
 
@@ -43,7 +44,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
   @override
   void dispose() {
     generation++;
-    speech.stop();
+    _speech?.stop();
     WidgetsBinding.instance.removeObserver(this);
     scroll.dispose();
     super.dispose();
