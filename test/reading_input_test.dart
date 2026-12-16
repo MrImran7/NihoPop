@@ -42,5 +42,25 @@ void main() {
     await tester.tap(find.text('Finish'));
     await tester.pumpAndSettle();
     expect(find.text('1 of 2 correct'), findsOneWidget);
+    await tester.tap(find.text('Retry missed words'));
+    await tester.pumpAndSettle();
+    expect(find.text('Word 1 of 1'), findsOneWidget);
+    expect(find.text(words.last.meaning), findsOneWidget);
+    expect(controller.text, isEmpty);
+    for (final answer in ['ちがう', words.last.reading]) {
+      await tester.enterText(field, answer);
+      await tester.pump();
+      await tester.tap(check);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Finish'));
+      await tester.pumpAndSettle();
+      expect(find.text('First attempt: 1 of 2 correct'), findsOneWidget);
+      if (answer != words.last.reading) {
+        await tester.tap(find.text('Retry missed words'));
+        await tester.pumpAndSettle();
+      }
+    }
+    expect(find.text('1 of 1 correct'), findsOneWidget);
+    expect(find.text('Retry missed words'), findsNothing);
   });
 }

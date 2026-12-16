@@ -19,6 +19,9 @@ class ReadingInputPage extends StatefulWidget {
 
 class _ReadingInputPageState extends State<ReadingInputPage> {
   final input = TextEditingController();
+  late List<VocabularyWord> round = widget.words;
+  final missed = <VocabularyWord>[];
+  int? firstScore;
   int index = 0;
   int correct = 0;
   bool? result;
@@ -29,8 +32,25 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
     if (composing.isValid && !composing.isCollapsed) return;
     FocusScope.of(context).unfocus();
     setState(() {
-      result = matchesReading(input.text, widget.words[index].reading);
-      if (result!) correct++;
+      result = matchesReading(input.text, round[index].reading);
+      if (result!) {
+        correct++;
+      } else {
+        missed.add(round[index]);
+      }
+    });
+  }
+
+  void retryMissed() {
+    if (missed.isEmpty || index < round.length) return;
+    setState(() {
+      firstScore ??= correct;
+      round = List.of(missed);
+      missed.clear();
+      index = 0;
+      correct = 0;
+      result = null;
+      input.clear();
     });
   }
 
@@ -42,8 +62,8 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
 
   @override
   Widget build(BuildContext context) {
-    final finished = index >= widget.words.length;
-    final word = finished ? null : widget.words[index];
+    final finished = index >= round.length;
+    final word = finished ? null : round[index];
     return Scaffold(
       appBar: AppBar(title: const Text('Type readings')),
       body: SafeArea(child: ListView(
@@ -51,12 +71,17 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
         children: [
           if (word == null) ...[
             Text(widget.words.isEmpty ? 'No words match your filters.'
-                : '$correct of ${widget.words.length} correct'),
+                : '$correct of ${round.length} correct'),
+            if (firstScore != null)
+              Text('First attempt: $firstScore of ${widget.words.length} correct'),
+            if (missed.isNotEmpty)
+              FilledButton(onPressed: retryMissed, child: const Text('Retry missed words')),
             const Text('This practice does not change lesson scores or review dates.'),
             TextButton(onPressed: () => Navigator.pop(context),
                 child: const Text('Back to word bank')),
           ] else ...[
-            Text('Word ${index + 1} of ${widget.words.length}'),
+            if (firstScore != null) const Text('Missed words'),
+            Text('Word ${index + 1} of ${round.length}'),
             Text(word.meaning, style: Theme.of(context).textTheme.headlineMedium),
             const Text('Type the reading taught for this word using a Japanese keyboard. '
                 'Full-width hiragana and katakana are both accepted.'),
@@ -85,7 +110,7 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
                 input.clear();
                 index++;
                 result = null;
-              }), child: Text(index + 1 == widget.words.length ? 'Finish' : 'Next word')),
+              }), child: Text(index + 1 == round.length ? 'Finish' : 'Next word')),
             ],
           ],
         ],
