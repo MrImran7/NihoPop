@@ -51,6 +51,10 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
     final review = DailyReviewStore(widget.progress);
     final due = review.due.length;
     final nextDate = due == 0 ? review.nextDue : null;
+    final sections = <String, List<Lesson>>{};
+    for (final lesson in lessons) {
+      (sections[lesson.section] ??= []).add(lesson);
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Study dashboard'), actions: [
         IconButton(tooltip: 'Refresh dashboard', icon: const Icon(Icons.refresh),
@@ -79,6 +83,14 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
           Text('Caught up. Next review: ${MaterialLocalizations.of(context).formatMediumDate(nextDate)}.')
         else
           const Text('Complete a kana or vocabulary lesson to unlock daily review.'),
+        const SizedBox(height: 24),
+        Text('Progress by section', style: Theme.of(context).textTheme.headlineSmall),
+        for (final section in sections.entries)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(section.key),
+            subtitle: Text('${section.value.where((lesson) => widget.progress.completed(lesson.id)).length} of ${section.value.length} lessons completed'),
+          ),
       ])),
     );
   }

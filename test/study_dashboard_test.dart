@@ -50,6 +50,26 @@ void main() {
     expect(find.text('Open daily review'), findsNothing);
   });
 
+  testWidgets('section counts distinguish completed, partial and untouched sections', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'completed.${greetings.id}': true,
+      'completed.${hiraganaVowels.id}': true,
+    });
+    final progress = ProgressStore(await SharedPreferences.getInstance());
+    await tester.pumpWidget(MaterialApp(home: StudyDashboard(
+      progress: progress, openLesson: (_) async {}, openReview: () async {},
+    )));
+    for (final entry in {'Greetings': 1, 'Basic hiragana': 1, 'Grammar basics': 0}.entries) {
+      final title = find.text(entry.key);
+      await tester.scrollUntilVisible(title, 160);
+      final count = lessons.where((lesson) => lesson.section == entry.key).length;
+      expect(find.descendant(
+        of: find.ancestor(of: title, matching: find.byType(ListTile)),
+        matching: find.text('${entry.value} of $count lessons completed'),
+      ), findsOneWidget);
+    }
+  });
+
   testWidgets('completed course still offers due review', (tester) async {
     SharedPreferences.setMockInitialValues({for (final l in lessons) 'completed.${l.id}': true});
     final progress = ProgressStore(await SharedPreferences.getInstance());

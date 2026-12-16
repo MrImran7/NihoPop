@@ -159,3 +159,5 @@ Open Grammar practice and tap the puzzle icon (Build sentences) for four starter
 ## Study dashboard
 
 Open the bar chart on Home to see completed lessons across the whole course. Continue learning opens the first unfinished lesson in course order. Daily review shows the existing queue size or the next scheduled date. The dashboard reads local progress and refreshes when you return from practice, resume the app or tap Refresh. Opening it does not record a lesson or a review.
+
+The study dashboard shows completed and total lessons for each section, using the progress already saved on the device.
