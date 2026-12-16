@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'lesson.dart';
+import 'reading_input.dart';
 import 'flashcards.dart';
 import 'listening_page.dart';
 import 'vocabulary_words.dart';
@@ -49,7 +50,18 @@ class _WordBankPageState extends State<WordBankPage> {
         .where((word) => !savedOnly || widget.savedWords.contains(word)).toList();
     final filtered = search.text.isNotEmpty || lessonId != null || savedOnly;
     return Scaffold(
-      appBar: AppBar(title: const Text('Word bank')),
+      appBar: AppBar(title: const Text('Word bank'), actions: [
+        IconButton(
+          tooltip: 'Type readings',
+          icon: const Icon(Icons.keyboard_outlined),
+          onPressed: words.isEmpty ? null : () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ReadingInputPage(words: words),
+            ));
+          },
+        ),
+      ]),
       body: SafeArea(child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.all(24),

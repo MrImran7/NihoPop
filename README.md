@@ -134,7 +134,7 @@ Do not merge automatically. Keep Android as the only supported platform.
 Progress stays on the device. Uninstalling or clearing data deletes it.
 Leaving a lesson early discards that attempt. Completion records finishing all
 questions, not mastery; best score is reported separately. Mistakes are explained
-immediately. Handwriting, typing and cloud sync
+immediately. Handwriting and cloud sync
 are not implemented yet. No Duolingo code, assets or curriculum are included.
 
 During grammar practice, the **Grammar notes** book icon opens the current question’s
@@ -145,3 +145,7 @@ lesson notes. Return to the same question with your selection and feedback prese
 Open Word bank → Practise listening to hear filtered words at normal or slower speed,
 then reveal their meanings. An installed offline Japanese TTS voice is required.
 Run bootstrap and rebuild after pulling this branch. See [listening setup and QA](docs/LISTENING.md).
+
+## Typed vocabulary practice
+
+In Word bank, filter the words and tap the keyboard icon (Type readings). Type the taught kana reading for each English meaning. The checker ignores surrounding whitespace and accepts equivalent full-width hiragana or katakana; romaji, kanji and half-width kana are not accepted. The session score is temporary. On Android, verify Japanese keyboard composition, submission and returning to the same filters.
