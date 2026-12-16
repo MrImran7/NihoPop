@@ -390,8 +390,9 @@ void main() {
     expect(find.byTooltip('Grammar notes'), findsOneWidget);
     Exercise? missed;
     for (var i = 0; i < 10; i++) {
-      final exercise = practice.available.map((q) => q.exercise).firstWhere(
-          (e) => find.text(e.prompt).evaluate().isNotEmpty);
+      final exercise = tester.widget<LessonPage>(find.byType(LessonPage))
+          .lesson.exercises[i];
+      expect(find.text(exercise.prompt), findsOneWidget);
       if (i == 0) missed = exercise;
       final answer = i == 0 ? (exercise.answer + 1) % exercise.choices.length : exercise.answer;
       await tapVisible(tester, find.widgetWithText(OutlinedButton, exercise.choices[answer]));

@@ -38,7 +38,7 @@ early leaves the previous practice history unchanged. Regular lesson mistakes
 are not automatically added to the practice list.
 
 This milestone teaches recognition and reading through multiple-choice exercises.
-Audio and handwriting/stroke-order assessment are not implemented. Daily review uses fixed spaced intervals.
+Listening cards use device Japanese speech; handwriting/stroke-order assessment is not implemented. Daily review uses fixed spaced intervals.
 Historical ゐ/ゑ and specialist loanword extensions are outside the modern core.
 Grammar basics introduces は／です statements, じゃないです negatives, possession
 with の, これ／それ／あれ and polite questions with か, then introduces six polite verb pairs,
@@ -134,8 +134,14 @@ Do not merge automatically. Keep Android as the only supported platform.
 Progress stays on the device. Uninstalling or clearing data deletes it.
 Leaving a lesson early discards that attempt. Completion records finishing all
 questions, not mastery; best score is reported separately. Mistakes are explained
-immediately. Listening, handwriting, typing and cloud sync
+immediately. Handwriting, typing and cloud sync
 are not implemented yet. No Duolingo code, assets or curriculum are included.
 
 During grammar practice, the **Grammar notes** book icon opens the current question’s
 lesson notes. Return to the same question with your selection and feedback preserved.
+
+## Listening practice
+
+Open Word bank → Practise listening to hear filtered words at normal or slower speed,
+then reveal their meanings. An installed offline Japanese TTS voice is required.
+Run bootstrap and rebuild after pulling this branch. See [listening setup and QA](docs/LISTENING.md).

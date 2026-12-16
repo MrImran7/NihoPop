@@ -62,7 +62,7 @@ class BootstrapTests(unittest.TestCase):
             target = pathlib.Path(command[-1])
             manifest = target / "android/app/src/main/AndroidManifest.xml"
             manifest.parent.mkdir(parents=True)
-            manifest.write_text('<application android:label="nihopop"/>', encoding="utf-8")
+            manifest.write_text('<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application android:label="nihopop"/></manifest>', encoding="utf-8")
             (target / "android/gradle.properties").write_text(
                 "android.useAndroidX=true\n", encoding="utf-8")
 
@@ -75,6 +75,22 @@ class BootstrapTests(unittest.TestCase):
                       (self.android / "app/src/main/AndroidManifest.xml").read_text())
         self.assertIn("kotlin.incremental=false",
                       (self.android / "gradle.properties").read_text())
+
+    def test_speech_query_preserves_existing_manifest_and_is_repeatable(self):
+        manifest = self.android / "app/src/main/AndroidManifest.xml"
+        manifest.parent.mkdir(parents=True)
+        original = ('<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+                    '<application android:label="Custom"/>'
+                    '<queries><intent><action android:name="custom.action"/></intent></queries>'
+                    '</manifest>')
+        manifest.write_text(original, encoding="utf-8")
+        bootstrap.configure_speech(self.android)
+        first = manifest.read_text()
+        bootstrap.configure_speech(self.android)
+        self.assertEqual(manifest.read_text(), first)
+        self.assertEqual(first.count("android.intent.action.TTS_SERVICE"), 1)
+        self.assertIn('android:label="Custom"', first)
+        self.assertIn('android:name="custom.action"', first)
 
     def test_already_configured_file_is_not_rewritten(self):
         self.android.mkdir()

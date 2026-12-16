@@ -29,6 +29,26 @@ def configure_gradle(android):
         properties.write_bytes(updated.encode("utf-8"))
 
 
+def configure_speech(android):
+    """Declare Android TTS discovery without rewriting custom native files."""
+    manifest = android / "app/src/main/AndroidManifest.xml"
+    if not manifest.exists():
+        return
+    original = manifest.read_text(encoding="utf-8")
+    action = "android.intent.action.TTS_SERVICE"
+    if action in original:
+        return
+    intent = '<intent><action android:name="' + action + '" /></intent>'
+    if "</queries>" in original:
+        updated = original.replace("</queries>", intent + "\n    </queries>", 1)
+    elif "</manifest>" in original:
+        updated = original.replace("</manifest>",
+                                   "<queries>" + intent + "</queries>\n</manifest>", 1)
+    else:
+        raise ValueError("Android manifest must have a closing manifest tag")
+    manifest.write_text(updated, encoding="utf-8")
+
+
 def bootstrap(root):
     android = root / "android"
     if android.exists():
@@ -50,6 +70,7 @@ def bootstrap(root):
             )
         print("Android host created.")
     configure_gradle(android)
+    configure_speech(android)
     print("Android build configuration ready. Run flutter pub get.")
 
 
