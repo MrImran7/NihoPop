@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'lesson.dart';
 import 'daily_review.dart';
+import 'study_dashboard.dart';
 import 'daily_review_page.dart';
 import 'progress.dart';
 import 'word_bank.dart';
@@ -108,11 +109,11 @@ class _HomePageState extends State<HomePage> {
     ));
   }
 
-  Future<void> openLesson(Lesson lesson, {bool fromWordBank = false}) async {
+  Future<void> openLesson(Lesson lesson, {bool fromWordBank = false, String? returnLabel}) async {
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => LessonPage(
         store: widget.store, lesson: lesson,
-        returnLabel: fromWordBank ? 'Back to word bank' : 'Back to lessons',
+        returnLabel: returnLabel ?? (fromWordBank ? 'Back to word bank' : 'Back to lessons'),
       ),
     ));
     if (mounted) setState(() {});
@@ -127,6 +128,17 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('NihoPop'),
         actions: [
+          IconButton(
+            tooltip: 'Study dashboard',
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => StudyDashboard(
+                progress: widget.store,
+                openLesson: (lesson) => openLesson(lesson, returnLabel: 'Back to dashboard'),
+                openReview: openDailyReview,
+              ),
+            )),
+          ),
           IconButton(
             tooltip: 'Daily review',
             icon: const Icon(Icons.today_outlined),

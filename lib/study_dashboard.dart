@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'daily_review.dart';
+import 'lesson.dart';
+import 'progress.dart';
+
+class StudyDashboard extends StatefulWidget {
+  final ProgressStore progress;
+  final Future<void> Function(Lesson) openLesson;
+  final Future<void> Function() openReview;
+  const StudyDashboard({super.key, required this.progress,
+    required this.openLesson, required this.openReview});
+
+  @override
+  State<StudyDashboard> createState() => _StudyDashboardState();
+}
+
+class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObserver {
+  bool opening = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) setState(() {});
+  }
+
+  Future<void> visit(Future<void> Function() action) async {
+    if (opening) return;
+    setState(() { opening = true; });
+    try {
+      await action();
+    } finally {
+      if (mounted) setState(() { opening = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = lessons.where((l) => !widget.progress.completed(l.id)).toList();
+    final completed = lessons.length - remaining.length;
+    final review = DailyReviewStore(widget.progress);
+    final due = review.due.length;
+    final nextDate = due == 0 ? review.nextDue : null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Study dashboard'), actions: [
+        IconButton(tooltip: 'Refresh dashboard', icon: const Icon(Icons.refresh),
+            onPressed: opening ? null : () => setState(() {})),
+      ]),
+      body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
+        Text('Course progress', style: Theme.of(context).textTheme.headlineSmall),
+        Text('$completed of ${lessons.length} lessons completed'),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(value: completed / lessons.length),
+        const SizedBox(height: 20),
+        if (remaining.isEmpty)
+          const Text('You have completed every lesson.')
+        else ...[
+          Text('Next lesson: ${remaining.first.title}'),
+          FilledButton(onPressed: opening ? null : () => visit(() => widget.openLesson(remaining.first)),
+              child: Text(completed == 0 ? 'Start learning' : 'Continue learning')),
+        ],
+        const SizedBox(height: 24),
+        Text('Daily review', style: Theme.of(context).textTheme.headlineSmall),
+        if (due > 0) ...[
+          Text('$due ${due == 1 ? "question" : "questions"} due'),
+          OutlinedButton(onPressed: opening ? null : () => visit(widget.openReview),
+              child: const Text('Open daily review')),
+        ] else if (nextDate != null)
+          Text('Caught up. Next review: ${MaterialLocalizations.of(context).formatMediumDate(nextDate)}.')
+        else
+          const Text('Complete a kana or vocabulary lesson to unlock daily review.'),
+      ])),
+    );
+  }
+}
