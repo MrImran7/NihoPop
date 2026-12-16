@@ -74,8 +74,21 @@ class ProgressBackup {
     return result;
   }
 
-  static int completedCount(String text) => _parse(text).entries
-      .where((e) => e.key.startsWith('completed.') && e.value == true).length;
+  static Map<String, int> _counts(Map<String, Object?> data) {
+    int flags(String prefix) => data.entries.where((entry) =>
+      entry.key.startsWith(prefix) && entry.value == true).length;
+    final schedule = data[DailyReviewStore.storageKey] as String?;
+    return {
+      'Completed lessons': flags('completed.'),
+      'Recorded best scores': data.keys.where(_scores.containsKey).length,
+      'Saved words': flags('saved-word.v1.'),
+      'Grammar mistakes': (data[GrammarPracticeStore.storageKey] as List<String>?)?.toSet().length ?? 0,
+      'Scheduled questions': schedule == null ? 0 : (jsonDecode(schedule) as Map).length,
+    };
+  }
+
+  Map<String, int> get currentCounts => _counts(_snapshot());
+  static Map<String, int> backupCounts(String text) => _counts(_parse(text));
 
   Future<void> _replace(Map<String, Object?> data) async {
     for (final key in {...prefs.getKeys().intersection(_keys), ...data.keys}) {

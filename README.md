@@ -162,4 +162,4 @@ Open the bar chart on Home to see completed lessons across the whole course. Con
 
 The study dashboard shows completed and total lessons for each section, using the progress already saved on the device.
 
-Open **Study dashboard → Progress backup → Copy backup** and save the text outside the app. To transfer or recover progress, paste the entire backup on the destination device, choose **Restore backup**, and confirm replacement. An empty backup replaces existing progress with a fresh start.
+Open **Study dashboard → Progress backup → Copy backup** and save the text outside the app. To transfer or recover progress, paste the entire backup on the destination device, choose **Restore backup**, and compare the current and incoming counts before confirming replacement. An empty backup replaces existing progress with a fresh start.

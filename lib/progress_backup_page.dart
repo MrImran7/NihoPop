@@ -27,10 +27,22 @@ class _ProgressBackupPageState extends State<ProgressBackupPage> {
     try {
       if (restore) {
         final text = input.text.trim();
-        final count = ProgressBackup.completedCount(text);
+        final after = ProgressBackup.backupCounts(text);
+        final before = widget.backup.currentCounts;
         final confirmed = await showDialog<bool>(context: context, builder: (ctx) =>
           AlertDialog(title: const Text('Replace current progress?'),
-            content: Text('This backup contains $count completed lessons. It will replace your scores, saved words, grammar mistakes and review schedule.'),
+            scrollable: true,
+            content: Column(mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('On this device → After restore'),
+                const SizedBox(height: 8),
+                for (final row in after.entries)
+                  Text('${row.key}: ${before[row.key]} → ${row.value}'),
+                const SizedBox(height: 12),
+                Text(after.values.every((n) => n == 0)
+                    ? 'This backup contains no study progress. Restoring it clears your current progress.'
+                    : 'The backup replaces your current progress, even where the counts match.'),
+              ]),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
               FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Replace progress')),
