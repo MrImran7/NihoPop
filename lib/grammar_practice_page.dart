@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'grammar_practice.dart';
 import 'lesson.dart';
+import 'sentence_builder.dart';
 
 class GrammarPracticePage extends StatefulWidget {
   final GrammarPracticeStore store;
@@ -53,7 +54,15 @@ class _GrammarPracticePageState extends State<GrammarPracticePage> {
     final selectedCount = selectedQuestions.map((q) => q.lesson.id).toSet().length;
     final topics = available.map((q) => q.lesson.id).toSet().length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Grammar practice')),
+      appBar: AppBar(title: const Text('Grammar practice'), actions: [
+        IconButton(
+          tooltip: 'Build sentences',
+          icon: const Icon(Icons.extension_outlined),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SentenceBuilderPage(),
+          )),
+        ),
+      ]),
       body: SafeArea(child: ListView(
         padding: const EdgeInsets.all(24),
         children: [

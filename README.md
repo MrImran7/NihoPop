@@ -151,3 +151,7 @@ Run bootstrap and rebuild after pulling this branch. See [listening setup and QA
 In Word bank, filter the words and tap the keyboard icon (Type readings). Type the taught kana reading for each English meaning. The checker ignores surrounding whitespace and accepts equivalent full-width hiragana or katakana; romaji, kanji and half-width kana are not accepted. The session score is temporary. On Android, verify Japanese keyboard composition, submission and returning to the same filters.
 
 After finishing a typed session, choose **Retry missed words** to practise only the readings you missed, in their original order. Each retry shows its own score alongside the first attempt. Leaving the page discards the retry list.
+
+## Build sentences
+
+Open Grammar practice and tap the puzzle icon (Build sentences) for four starter prompts. Arrange shuffled kana tiles into a polite sentence; tap a placed tile to remove it. Check the model sentence and grammar note after each answer. This independent starter set is available before lesson completion and uses a temporary score.
