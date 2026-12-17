@@ -53,7 +53,6 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   String section = 'All lessons';
-  late final savedWords = SavedWordsStore(widget.store.preferences);
 
   Future<void> openDailyReview() async {
     final review = DailyReviewStore(widget.store);
@@ -131,13 +130,16 @@ class _HomePageState extends State<HomePage> {
           IconButton(
             tooltip: 'Study dashboard',
             icon: const Icon(Icons.bar_chart),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            onPressed: () async {
+              await Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => StudyDashboard(
                 progress: widget.store,
                 openLesson: (lesson) => openLesson(lesson, returnLabel: 'Back to dashboard'),
                 openReview: openDailyReview,
               ),
-            )),
+            ));
+              if (mounted) setState(() {});
+            },
           ),
           IconButton(
             tooltip: 'Daily review',
@@ -154,7 +156,7 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.menu_book_outlined),
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
               builder: (_) => WordBankPage(
-                savedWords: savedWords,
+                savedWords: SavedWordsStore(widget.store.preferences),
                 onOpenLesson: (lesson) => openLesson(lesson, fromWordBank: true),
               ),
             )),
