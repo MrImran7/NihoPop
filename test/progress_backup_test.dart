@@ -60,6 +60,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(prefs.containsKey(key), isFalse);
     expect(find.text('Progress restored.'), findsOneWidget);
+    final undo = find.text('Undo last restore');
+    await tester.ensureVisible(undo);
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    expect(prefs.getBool(key), isTrue);
+    expect(undo, findsNothing);
+    expect(find.text('Previous progress restored.'), findsOneWidget);
   });
 
   test('malformed, newer and out-of-range backups leave existing progress intact', () async {

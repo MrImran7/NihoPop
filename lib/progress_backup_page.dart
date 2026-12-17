@@ -14,6 +14,7 @@ class _ProgressBackupPageState extends State<ProgressBackupPage> {
   final input = TextEditingController();
   String message = '';
   bool busy = false;
+  String? undoBackup;
 
   @override
   void dispose() {
@@ -49,7 +50,9 @@ class _ProgressBackupPageState extends State<ProgressBackupPage> {
             ],
           ));
         if (confirmed != true || !mounted) return;
+        final previous = widget.backup.exportText();
         await widget.backup.restore(text);
+        undoBackup = previous;
         if (mounted) input.clear();
         message = 'Progress restored.';
       } else {
@@ -61,6 +64,21 @@ class _ProgressBackupPageState extends State<ProgressBackupPage> {
     } catch (_) {
       message = restore ? 'Could not finish restoring progress. Keep your backup and try again.'
           : 'Could not copy the backup. Try again.';
+    } finally {
+      if (mounted) setState(() { busy = false; });
+    }
+  }
+
+  Future<void> undoRestore() async {
+    final previous = undoBackup;
+    if (busy || previous == null) return;
+    setState(() { busy = true; });
+    try {
+      await widget.backup.restore(previous);
+      undoBackup = null;
+      message = 'Previous progress restored.';
+    } catch (_) {
+      message = 'Could not undo the restore. Try again before leaving this screen.';
     } finally {
       if (mounted) setState(() { busy = false; });
     }
@@ -78,6 +96,10 @@ class _ProgressBackupPageState extends State<ProgressBackupPage> {
         decoration: const InputDecoration(labelText: 'Backup text', border: OutlineInputBorder())),
       FilledButton(onPressed: busy ? null : () => run(true), child: const Text('Restore backup')),
       Semantics(liveRegion: true, child: Text(message)),
+      if (undoBackup != null) ...[
+        OutlinedButton(onPressed: busy ? null : undoRestore, child: const Text('Undo last restore')),
+        const Text('Undo is available until you leave this screen.'),
+      ],
     ])),
   ));
 }
