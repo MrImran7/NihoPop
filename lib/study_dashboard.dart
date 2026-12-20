@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'daily_review.dart';
 import 'lesson.dart';
 import 'progress.dart';
+import 'progress_backup.dart';
+import 'progress_backup_page.dart';
 
 class StudyDashboard extends StatefulWidget {
   final ProgressStore progress;
@@ -57,6 +59,12 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Study dashboard'), actions: [
+        IconButton(tooltip: 'Progress backup', icon: const Icon(Icons.settings_backup_restore),
+          onPressed: opening ? null : () => visit(() async {
+            await Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ProgressBackupPage(backup: ProgressBackup(widget.progress.preferences)),
+            ));
+          })),
         IconButton(tooltip: 'Refresh dashboard', icon: const Icon(Icons.refresh),
             onPressed: opening ? null : () => setState(() {})),
       ]),
