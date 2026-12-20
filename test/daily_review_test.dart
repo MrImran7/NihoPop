@@ -118,9 +118,8 @@ void main() {
     for (final lesson in lessons) { await progress.record(lesson.id, 1); }
     final store = DailyReviewStore(progress);
     final grouped = [
-      ...store.dueFor(DailyReviewGroup.hiragana),
-      ...store.dueFor(DailyReviewGroup.katakana),
-      ...store.dueFor(DailyReviewGroup.vocabulary),
+      for (final group in DailyReviewGroup.values)
+        if (group != DailyReviewGroup.all) ...store.dueFor(group),
     ];
     expect(grouped.map((q) => q.id).toSet(), store.due.map((q) => q.id).toSet());
     expect(grouped.length, store.due.length);
