@@ -103,12 +103,12 @@ class _DailyReviewPageState extends State<DailyReviewPage>
           Text('$count questions due',
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 16),
-          const Text('Review kana and vocabulary from lessons you have completed. '
+          const Text('Review kana, vocabulary and kanji from lessons you have completed. '
               'Each session has up to 10 questions. New questions are due immediately.'),
           const SizedBox(height: 16),
           if (!hasLessons)
             Text(group == DailyReviewGroup.all
-                ? 'Complete a hiragana, katakana or vocabulary lesson to unlock daily review.'
+                ? 'Complete a hiragana, katakana, vocabulary or kanji lesson to unlock daily review.'
                 : 'Complete a ${group.label.toLowerCase()} lesson to unlock this review group.')
           else if (count == 0) ...[
             Text(group == DailyReviewGroup.all ? 'You are caught up!' : 'You are caught up in ${group.label}!'),

@@ -90,7 +90,7 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
         ] else if (nextDate != null)
           Text('Caught up. Next review: ${MaterialLocalizations.of(context).formatMediumDate(nextDate)}.')
         else
-          const Text('Complete a kana or vocabulary lesson to unlock daily review.'),
+          const Text('Complete a kana, vocabulary or kanji lesson to unlock daily review.'),
         const SizedBox(height: 24),
         Text('Progress by section', style: Theme.of(context).textTheme.headlineSmall),
         for (final section in sections.entries)

@@ -3,7 +3,7 @@ import 'lesson.dart';
 import 'progress.dart';
 
 enum DailyReviewGroup {
-  all('All'), hiragana('Hiragana'), katakana('Katakana'), vocabulary('Vocabulary');
+  all('All'), hiragana('Hiragana'), katakana('Katakana'), vocabulary('Vocabulary'), kanji('Kanji');
   final String label;
   const DailyReviewGroup(this.label);
 
@@ -12,6 +12,7 @@ enum DailyReviewGroup {
       case DailyReviewGroup.all: return true;
       case DailyReviewGroup.hiragana: return lesson.id.startsWith('hiragana-');
       case DailyReviewGroup.katakana: return lesson.id.startsWith('katakana-');
+      case DailyReviewGroup.kanji: return lesson.section == kanjiSection;
       case DailyReviewGroup.vocabulary: return lesson.section == 'Vocabulary basics';
     }
   }
