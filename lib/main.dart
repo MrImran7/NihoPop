@@ -65,7 +65,7 @@ class _HomePageState extends State<HomePage> {
               store: widget.store,
               lesson: Lesson(
                 'daily-review-session', 'Daily review',
-                'Review questions from completed kana and vocabulary lessons. '
+                'Review questions from completed kana, vocabulary and kanji lessons. '
                 'Finish to save the next review dates. Missed answers return tomorrow.',
                 questions.map((q) => q.exercise).toList(),
               ),
@@ -200,7 +200,7 @@ class _HomePageState extends State<HomePage> {
                   const SizedBox(height: 12),
                   Text(widget.store.completed(lesson.id)
                       ? 'Completed • Best: ${widget.store.best(lesson.id)}/${lesson.exercises.length}'
-                      : '${lesson.exercises.length} questions • ${lesson == greetings || lesson.section == "Vocabulary basics" ? "Japanese ↔ English" : lesson.section == "Grammar basics" ? "Sentence practice" : lesson.section.endsWith("rules") ? "Reading practice" : lesson.section.startsWith("Katakana") ? "Katakana ↔ Romaji" : "Hiragana ↔ Romaji"}'),
+                      : '${lesson.exercises.length} questions • ${lesson == greetings || lesson.section == "Vocabulary basics" ? "Japanese ↔ English" : lesson.section == "Grammar basics" ? "Sentence practice" : lesson.section == kanjiSection ? "Kanji meanings and readings" : lesson.section.endsWith("rules") ? "Reading practice" : lesson.section.startsWith("Katakana") ? "Katakana ↔ Romaji" : "Hiragana ↔ Romaji"}'),
                   const SizedBox(height: 20),
                   FilledButton(
                     onPressed: () => openLesson(lesson),
