@@ -8,6 +8,12 @@ String _reading(String value) => String.fromCharCodes(value.trim().runes.map(
 bool matchesReading(String input, String expected) =>
     input.trim().isNotEmpty && _reading(input) == _reading(expected);
 
+bool matchesWord(String input, VocabularyWord word) {
+  const variants = {'友達': ['友だち'], '子供': ['子ども'], 'ご飯': ['ごはん']};
+  return matchesReading(input, word.reading) || input.trim() == word.japanese ||
+      (variants[word.japanese]?.contains(input.trim()) ?? false);
+}
+
 class ReadingInputPage extends StatefulWidget {
   final List<VocabularyWord> words;
   ReadingInputPage({super.key, required List<VocabularyWord> words})
@@ -32,7 +38,7 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
     if (composing.isValid && !composing.isCollapsed) return;
     FocusScope.of(context).unfocus();
     setState(() {
-      result = matchesReading(input.text, round[index].reading);
+      result = matchesWord(input.text, round[index]);
       if (result!) {
         correct++;
       } else {
@@ -83,14 +89,14 @@ class _ReadingInputPageState extends State<ReadingInputPage> {
             if (firstScore != null) const Text('Missed words'),
             Text('Word ${index + 1} of ${round.length}'),
             Text(word.meaning, style: Theme.of(context).textTheme.headlineMedium),
-            const Text('Type the reading taught for this word using a Japanese keyboard. '
+            const Text('Type the taught Japanese word or its kana reading. '
                 'Full-width hiragana and katakana are both accepted.'),
             TextField(
               controller: input,
               readOnly: result != null,
               autocorrect: false,
               textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(labelText: 'Kana reading'),
+              decoration: const InputDecoration(labelText: 'Japanese answer'),
               onSubmitted: (_) => check(),
             ),
             if (result == null)
