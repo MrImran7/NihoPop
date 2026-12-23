@@ -136,6 +136,7 @@ class _HomePageState extends State<HomePage> {
                 progress: widget.store,
                 openLesson: (lesson) => openLesson(lesson, returnLabel: 'Back to dashboard'),
                 openReview: openDailyReview,
+                openGrammar: openGrammarPractice,
               ),
             ));
               if (mounted) setState(() {});
