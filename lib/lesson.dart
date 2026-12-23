@@ -3,6 +3,7 @@ part 'vocabulary.dart';
 part 'grammar.dart';
 part 'kanji.dart';
 part 'scenarios.dart';
+part 'readings.dart';
 
 class Exercise {
   final String prompt;
@@ -531,6 +532,7 @@ const lessons = [
   ...grammarLessons,
   ...kanjiLessons,
   ...scenarioLessons,
+  ...readingLessons,
 ];
 
 const lessonSections = [
@@ -538,7 +540,7 @@ const lessonSections = [
   'Voiced sounds', 'Combined sounds', 'Reading rules',
   'Katakana basics', 'Katakana voiced', 'Katakana combinations',
   'Katakana loanwords', 'Katakana reading rules',
-  'Vocabulary basics', 'Grammar basics', kanjiSection, 'Scenario checkpoints',
+  'Vocabulary basics', 'Grammar basics', kanjiSection, 'Scenario checkpoints', 'Reading and dialogue',
 ];
 
 class LessonSession {
