@@ -22,6 +22,8 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
   bool playing = false;
   bool heard = false;
   bool revealed = false;
+  bool quiz = false;
+  String? selectedMeaning;
   String? error;
 
   @override
@@ -79,6 +81,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
       index++;
       heard = false;
       revealed = false;
+      selectedMeaning = null;
       error = null;
     });
   }
@@ -94,6 +97,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
       index = 0;
       heard = false;
       revealed = false;
+      selectedMeaning = null;
       error = null;
     });
   }
@@ -102,7 +106,11 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
   Widget build(BuildContext context) {
     final finished = index >= deck.length;
     return Scaffold(
-      appBar: AppBar(title: const Text('Listening practice')),
+      appBar: AppBar(title: const Text('Listening practice'), actions: [
+        IconButton(tooltip: quiz ? 'Switch to self-study' : 'Choose meanings after listening',
+          icon: Icon(quiz ? Icons.headphones : Icons.quiz_outlined),
+          onPressed: playing || finished ? null : () => setState(() { quiz = !quiz; })),
+      ]),
       body: SafeArea(child: ListView(
         controller: scroll,
         padding: const EdgeInsets.all(24),
@@ -126,7 +134,7 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
           ] else ...[
             Text('Word ${index + 1} of ${deck.length}'),
             const SizedBox(height: 16),
-            const Text('Listen and recall the English meaning before revealing the answer.'),
+            Text(quiz ? 'Listen, then choose the English meaning.' : 'Listen and recall the English meaning before revealing the answer.'),
             const SizedBox(height: 16),
             Wrap(spacing: 12, runSpacing: 8, children: [
               FilledButton.icon(
@@ -171,6 +179,18 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
                   'This selection is not saved when you leave.'),
 
             ],
+            if (quiz && heard && !revealed)
+              Wrap(spacing: 8, children: [
+                for (final meaning in meaningOptions(deck[index]))
+                  OutlinedButton(onPressed: playing ? null : () => setState(() {
+                    selectedMeaning = meaning;
+                    revealed = true;
+                    if (meaning != deck[index].meaning) difficult.add(deck[index]);
+                  }), child: Text(meaning)),
+              ]),
+            if (selectedMeaning != null)
+              Text(selectedMeaning == deck[index].meaning ? 'Correct meaning.' : 'Added to marked words for another listen.'),
+            if (!quiz || revealed)
             FilledButton(
               onPressed: !heard || playing || revealed ? null
                   : () => setState(() { revealed = true; }),
@@ -193,4 +213,11 @@ class _ListeningPageState extends State<ListeningPage> with WidgetsBindingObserv
       )),
     );
   }
+}
+
+List<String> meaningOptions(VocabularyWord word) {
+  final others = vocabularyWords.where((w) => w.lesson == word.lesson && w.meaning != word.meaning)
+      .map((w) => w.meaning).toSet().take(2).toList();
+  others.insert(word.id.codeUnits.fold<int>(0, (a, b) => a + b) % (others.length + 1), word.meaning);
+  return others;
 }

@@ -2,6 +2,8 @@ part 'katakana.dart';
 part 'vocabulary.dart';
 part 'grammar.dart';
 part 'kanji.dart';
+part 'scenarios.dart';
+part 'readings.dart';
 
 class Exercise {
   final String prompt;
@@ -529,6 +531,8 @@ const lessons = [
   ...vocabularyLessons,
   ...grammarLessons,
   ...kanjiLessons,
+  ...scenarioLessons,
+  ...readingLessons,
 ];
 
 const lessonSections = [
@@ -536,7 +540,7 @@ const lessonSections = [
   'Voiced sounds', 'Combined sounds', 'Reading rules',
   'Katakana basics', 'Katakana voiced', 'Katakana combinations',
   'Katakana loanwords', 'Katakana reading rules',
-  'Vocabulary basics', 'Grammar basics', kanjiSection,
+  'Vocabulary basics', 'Grammar basics', kanjiSection, 'Scenario checkpoints', 'Reading and dialogue',
 ];
 
 class LessonSession {
@@ -572,3 +576,7 @@ class LessonSession {
     lastCorrect = null;
   }
 }
+
+bool hasDailyReview(Lesson lesson) => lesson.id.startsWith('hiragana-') ||
+    lesson.id.startsWith('katakana-') || lesson.section == 'Vocabulary basics' ||
+    lesson.section == kanjiSection;
