@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'daily_review.dart';
 import 'lesson.dart';
 import 'progress.dart';
+import 'grammar_practice.dart';
 import 'progress_backup.dart';
 import 'progress_backup_page.dart';
 
@@ -9,8 +10,9 @@ class StudyDashboard extends StatefulWidget {
   final ProgressStore progress;
   final Future<void> Function(Lesson) openLesson;
   final Future<void> Function() openReview;
+  final Future<void> Function()? openGrammar;
   const StudyDashboard({super.key, required this.progress,
-    required this.openLesson, required this.openReview});
+    this.openGrammar, required this.openLesson, required this.openReview});
 
   @override
   State<StudyDashboard> createState() => _StudyDashboardState();
@@ -53,6 +55,25 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
     final review = DailyReviewStore(widget.progress);
     final due = review.due.length;
     final nextDate = due == 0 ? review.nextDue : null;
+    final mistakes = GrammarPracticeStore(widget.progress).mistakes.length;
+    final practise = lessons.reduce((a, b) =>
+        widget.progress.best(a.id) * b.exercises.length <=
+        widget.progress.best(b.id) * a.exercises.length ? a : b);
+    final String suggestion;
+    final Future<void> Function() action;
+    if (due > 0) {
+      suggestion = 'Review due questions';
+      action = widget.openReview;
+    } else if (mistakes > 0 && widget.openGrammar != null) {
+      suggestion = 'Practise saved grammar mistakes';
+      action = widget.openGrammar!;
+    } else if (remaining.isNotEmpty) {
+      suggestion = completed == 0 ? 'Begin with greetings' : 'Study: ${remaining.first.title}';
+      action = () => widget.openLesson(remaining.first);
+    } else {
+      suggestion = 'Revisit: ${practise.title}';
+      action = () => widget.openLesson(practise);
+    }
     final sections = <String, List<Lesson>>{};
     for (final lesson in lessons) {
       (sections[lesson.section] ??= []).add(lesson);
@@ -69,6 +90,9 @@ class _StudyDashboardState extends State<StudyDashboard> with WidgetsBindingObse
             onPressed: opening ? null : () => setState(() {})),
       ]),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(24), children: [
+        Text('Suggested for today', style: Theme.of(context).textTheme.headlineSmall),
+        OutlinedButton(onPressed: opening ? null : () => visit(action), child: Text(suggestion)),
+        const SizedBox(height: 16),
         Text('Course progress', style: Theme.of(context).textTheme.headlineSmall),
         Text('$completed of ${lessons.length} lessons completed'),
         const SizedBox(height: 8),
