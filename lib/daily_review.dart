@@ -48,7 +48,7 @@ class DailyReviewStore {
 
   List<DailyQuestion> get available => [
     for (final lesson in lessons)
-      if (lesson != greetings && lesson.section != 'Grammar basics' &&
+      if (hasDailyReview(lesson) &&
           progress.completed(lesson.id))
         for (var i = 0; i < lesson.exercises.length; i++)
           DailyQuestion(lesson, i),

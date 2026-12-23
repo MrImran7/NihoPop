@@ -2,9 +2,7 @@
 NihoPop — Learn Japanese. A little Japanese, every day.
 
 Android-only Flutter app for learning Japanese through English. The offline course
-has 83 lessons: greetings, hiragana, katakana, everyday vocabulary and basic grammar.
-The eight vocabulary lessons teach 48 words through 96 exercises. Twenty-two grammar
-lessons add 176 questions, for 774 exercises across the complete app. Vocabulary covers people, food and drink, places, and
+has 100 lessons and 859 exercises, including 48 vocabulary words, 22 grammar lessons, 10 kanji lessons and seven [scenario checkpoints](docs/BEGINNER.md). Vocabulary covers people, food and drink, places, and
 everyday objects, time, transport, colours and everyday actions; kanji words display kana readings in both directions.
 It covers all 46 basic kana, 25 voiced/semi-voiced kana, 33 common contracted
 combinations plus three rare d-row forms, small っ, long vowels, particles and a
@@ -54,7 +52,7 @@ See [hiragana curriculum](docs/CURRICULUM.md) and
 ## Daily review
 
 Use the calendar icon on Home for up to 10 due questions from completed kana
-and vocabulary lessons. Correct answers return after 1, 3, 7, 14 and then 30 days;
+and vocabulary lessons, plus kanji. Correct answers return after 1, 3, 7, 14 and then 30 days;
 missed answers return tomorrow. Finish a session to save dates locally.
 Leaving early keeps the previous schedule. See [daily review](docs/DAILY_REVIEW.md)
 for scheduling rules and device checks.

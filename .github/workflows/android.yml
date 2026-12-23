@@ -3,7 +3,7 @@ on:
   push:
     branches: [develop, main, 'feature/**']
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, 'feature/beginner-course-completion']
 permissions:
   contents: read
 concurrency:

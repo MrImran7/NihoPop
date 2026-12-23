@@ -22,7 +22,7 @@ class ProgressBackup {
   };
   static final _review = {
     for (final l in lessons)
-      if (l != greetings && l.section != 'Grammar basics')
+      if (hasDailyReview(l))
         for (var i = 0; i < l.exercises.length; i++) '${l.id}:$i',
   };
   static final _keys = {..._scores.keys, ..._flags,
