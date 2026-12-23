@@ -16,6 +16,14 @@ void main() {
     }
   });
 
+  test('accepts mixed spelling and kana for the taught word only', () {
+    final friend = vocabularyWords.firstWhere((w) => w.japanese == '友達');
+    for (final spelling in ['友達', '友だち', 'トモダチ']) {
+      expect(matchesWord(spelling, friend), isTrue);
+    }
+    expect(matchesWord('先生', friend), isFalse);
+  });
+
   testWidgets('requires committed input, shows corrections and scores each word once', (tester) async {
     final words = vocabularyWords.take(2).toList();
     await tester.pumpWidget(MaterialApp(home: ReadingInputPage(words: words)));
