@@ -49,6 +49,28 @@ def configure_speech(android):
     manifest.write_text(updated, encoding="utf-8")
 
 
+def configure_icon(android):
+    manifest = android / "app/src/main/AndroidManifest.xml"
+    if not manifest.exists():
+        return
+    original = manifest.read_text(encoding="utf-8")
+    old = 'android:icon="@mipmap/ic_launcher"'
+    if old not in original:
+        return
+    icon = android / "app/src/main/res/drawable/nihopop_launcher.xml"
+    icon.parent.mkdir(parents=True, exist_ok=True)
+    icon.write_text("""<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+ <path android:fillColor="#6350B7" android:pathData="M0,0h48v48h-48z"/>
+ <path android:fillColor="#FFFFFF" android:pathData="M11,8h26v27h-12l-8,6v-6h-6z"/>
+ <path android:fillColor="#6350B7" android:pathData="M17,13h14v17h-14z"/>
+ <path android:fillColor="#FFFFFF" android:pathData="M20,16h8v4h-8z M20,23h8v4h-8z"/>
+</vector>
+""", encoding="utf-8")
+    manifest.write_text(original.replace(old, 'android:icon="@drawable/nihopop_launcher"', 1),
+                        encoding="utf-8")
+
+
 def bootstrap(root):
     android = root / "android"
     if android.exists():
@@ -71,6 +93,7 @@ def bootstrap(root):
         print("Android host created.")
     configure_gradle(android)
     configure_speech(android)
+    configure_icon(android)
     print("Android build configuration ready. Run flutter pub get.")
 
 

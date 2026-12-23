@@ -69,8 +69,7 @@ flutter run
 ```
 
 The bootstrap generates the standard Android host from your installed Flutter SDK
-(use the pinned version above to match CI) without replacing application source. Only Android is generated. Its launcher
-currently uses Flutter's default icon; branded artwork is a later milestone.
+(use the pinned version above to match CI) without replacing application source. Only Android is generated. The bootstrap applies the NihoPop launcher icon to the default host. See the [Android beta guide](docs/BETA.md) for signing, artifacts and device acceptance.
 Generated host files are ignored until we need native customisations. Commit
 those files and stop regenerating them when that milestone arrives.
 
