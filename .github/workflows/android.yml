@@ -34,3 +34,31 @@ jobs:
         with:
           name: nihopop-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+      - name: Build release-mode beta
+        run: flutter build apk --release
+      - name: Sign and verify tester APK
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.NIHOPOP_BETA_KEYSTORE_B64 }}
+          BETA_PASSWORD: ${{ secrets.NIHOPOP_BETA_PASSWORD }}
+        run: |
+          set -eu
+          key="$RUNNER_TEMP/nihopop-beta.p12"
+          trap 'rm -f "$key"' EXIT
+          if [[ -n "$KEYSTORE_B64" ]]; then
+            : "${BETA_PASSWORD:?Set NIHOPOP_BETA_PASSWORD}"
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$key"
+            name=nihopop-beta
+          else
+            export BETA_PASSWORD="$(openssl rand -hex 24)"
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env BETA_PASSWORD -alias beta -keyalg RSA -keysize 2048 -validity 90 -dname "CN=NihoPop disposable CI beta"
+            name=nihopop-smoke
+          fi
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$signer" sign --ks "$key" --ks-key-alias beta --ks-pass env:BETA_PASSWORD --out "$name.apk" build/app/outputs/flutter-apk/app-release.apk
+          "$signer" verify --verbose --print-certs "$name.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nihopop-release-mode-test-apk
+          path: nihopop-*.apk
+          if-no-files-found: error
